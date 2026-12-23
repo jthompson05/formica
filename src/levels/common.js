@@ -9,7 +9,7 @@ import { BOSSES } from '../world/boss.js';
 const O = { ...O1, ...O2 };
 export { THREE, G, Q, mat, cast, A, GB, T, box, tube, lathe, blob, leaf, rng, clamp, lerp, smooth, noise2, noise3, fbm2, O, BOSSES };
 // things standing round the edge of a boss arena, leaving the way in and out clear
-export const ringOf = (L, s, r, n, fn) => { const c = L.P(s), y = L.yaw(s); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .5 / n * 6.283; if (Math.abs(Math.sin(a)) * r < 5.4) continue; const p = V(c.x + Math.sin(y + a) * r, 0, c.z + Math.cos(y + a) * r); p.y = L.world.terrain.height(p.x, p.z); fn(p, y + a, i); } };
+export const ringOf = (L, s, r, n, fn, gap = 5.4) => { const c = L.P(s), y = L.yaw(s); for (let i = 0; i < n; i++) { const a = i / n * 6.283 + .5 / n * 6.283; if (Math.abs(Math.sin(a)) * r < gap) continue; const p = V(c.x + Math.sin(y + a) * r, 0, c.z + Math.cos(y + a) * r); p.y = L.world.terrain.height(p.x, p.z); fn(p, y + a, i); } };
 export const bossNav = (L, s, r) => L.nav(s - r - 4, s + r + 2, [{ p: L.Gd(s - r - 3, 0, .5), r: 1.4 }, { p: L.Gd(s - r + 4, 0, .5), r: 1.6 }, { p: L.Gd(s + r + 1.5, 0, .5), r: 2, lim: 200 }]);
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 

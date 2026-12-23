@@ -10,6 +10,8 @@ To play without a connection, download the [one-file version](https://jthompson0
 
 ## The game
 
+![Ten seconds of play: hopping across a puddle, bouncing on mushrooms, riding a leaf and dodging the last boss](docs/play.webp)
+
 Each world starts with the ant looking for food and ends at the mound. In between are raindrops heavier than you are, dung balls, antlions, a kitchen counter, a workshop full of moving steel and a campfire at night. The last five worlds each end in a fight with a giant insect.
 
 | | |
@@ -30,9 +32,12 @@ Each world starts with the ant looking for food and ends at the mound. In betwee
 | Space | Jump (hold to jump higher) |
 | Shift | Run (running jumps go further) |
 | F or click | Spray acid to stun bugs |
+| R | Back to the last flag, if you get lost |
 | Esc | Pause |
 
-Gamepads work too. Push into bark, roots and rough rock faces to climb them. The map in the corner shows the way to the food and the mound.
+Gamepads work too. On a phone or tablet, your left thumb walks, your right thumb looks around, and there are buttons for jump, acid and pause. Push into bark, roots and rough rock faces to climb them.
+
+The map in the corner shows the way: water is blue, drops are hatched, the dotted trail is still ahead of you and the gold line is where you have been.
 
 ## Shields
 
@@ -64,7 +69,8 @@ Finishing a world opens the next. Progress is saved in your browser. Add `?all` 
 
 ## If it runs slowly
 
-The game picks a quality level for your graphics card and lowers it by itself if it can't keep up. You can also choose one under Settings, and switch on the frame rate counter there. It needs a browser with WebGL 2 and was tested in Microsoft Edge on Windows.
+The game picks a quality level for your graphics card and lowers it by itself if it can't keep up. You can also choose one under Settings, and switch on the frame rate counter there. 
+It needs a browser with WebGL 2. It was tested on Windows in Microsoft Edge, in Firefox, and in WebKit, the engine Safari uses. Safari itself needs version 16.4 or newer. The touch controls were tested with simulated phones and tablets, not on real ones.
 
 ## Changing the game
 

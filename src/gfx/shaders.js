@@ -231,6 +231,10 @@ vec3 perturb(vec3 N, vec3 P, vec2 uv, vec2 nx) {
 
 void main() {
   vec3 toC = cameraPosition - vW; float dist = length(toC); vec3 V = toC / dist;
+#ifdef SEE
+  { vec3 q = uPlayer4.xyz + vec3(0., .35, 0.) - cameraPosition; float t = dot(-toC, q) / dot(q, q); // anything loose between the camera and the ant dissolves around the line of sight
+    if (t < .9) { float k = max(smoothstep(.25, 1.25, length(-toC - q * max(t, 0.))), smoothstep(.72, .9, t)); if (fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(.06711056, .00583715)))) >= k) discard; } }
+#endif
   vec3 Ng = normalize(vN);
 #ifdef DOUBLE
   if (!gl_FrontFacing) Ng = -Ng;
@@ -360,7 +364,11 @@ void main() {
 #endif
 #ifdef EMIS
   if (uEmis.w < .5) col += uEmis.rgb * alb;
-  else if (uEmis.w < 1.5) { vec3 an = abs(vN); vec2 e = (an.y > .55 ? vW.xz : an.x > an.z ? vW.zy : vW.xy) * .13; float sp = uEmis.w - 1., n1e = texture2D(uNoise, e * .37 + uTime * .0025).r, n2e = texture2D(uNoise, e * 1.3 + n1e * .22).r; float rg = 1. - smoothstep(0., .075, abs(n2e - .5)); rg *= rg; float ms = smoothstep(.5, .7, n1e), heat = clamp(rg * mix(ms, 1., sp) + sp * (.25 + .75 * n2e), 0., 1.) * pow(clamp(1.3 - alb.g * 3., 0., 1.), 2.); col += uEmis.rgb * mix(vec3(1., .5, .25), vec3(1., 1.15, 1.3), heat) * heat * (.82 + .18 * sin(uTime * 2. + n1e * 24.)) * vC.a; }
+  else if (uEmis.w < 1.5) { vec3 an = abs(vN); vec2 e = (an.y > .55 ? vW.xz : an.x > an.z ? vW.zy : vW.xy) * .13; float sp = uEmis.w - 1., n1e = texture2D(uNoise, e * .37 + uTime * .0025).r, n2e = texture2D(uNoise, e * 1.3 + n1e * .22).r; float rg = 1. - smoothstep(0., .075, abs(n2e - .5)); rg *= rg; float ms = smoothstep(.5, .7, n1e), heat = clamp(rg * mix(ms, 1., sp) + sp * (.25 + .75 * n2e), 0., 1.) * pow(clamp(1.3 - alb.g * 3., 0., 1.), 2.); col += uEmis.rgb * mix(vec3(1., .5, .25), vec3(1., 1.15, 1.3), heat) * heat * (.82 + .18 * sin(uTime * 2. + n1e * 24.)) * vC.a
+  #ifdef TERRAIN
+    * (1. - .9 * smoothstep(.05, .6, vC.r)) // the lane itself stays dark, so that on it a glow always means danger
+  #endif
+    ; }
   else if (uEmis.w < 2.5) col += uEmis.rgb * (1. - vC.a);
   else col += uEmis.rgb * smoothstep(.45, .1, vC.a) * (.85 + .15 * sin(uTime * 5. + vW.x * 1.3 + vW.z));
 #endif
@@ -555,7 +563,7 @@ attribute vec4 aP; // xyz size
 attribute vec4 aQ; // rot, cell, stretch, soft
 attribute vec4 aK; // color
 varying vec2 vUv; varying vec4 vK; varying float vDist; varying vec3 vVD;
-void main() { float c = cos(aQ.x), s = sin(aQ.x); vec2 q = position.xy * vec2(1., aQ.z); q = vec2(q.x * c - q.y * s, q.x * s + q.y * c) * aP.w; vec4 v = viewMatrix * vec4(aP.xyz, 1.); vDist = -v.z; v.xy += q; gl_Position = projectionMatrix * v; vK = aK;
+void main() { float c = cos(aQ.x), s = sin(aQ.x); vec2 q = position.xy * vec2(1., aQ.z); q = vec2(q.x * c - q.y * s, q.x * s + q.y * c) * aP.w; vec4 v = viewMatrix * vec4(aP.xyz, 1.); vDist = -v.z; v.xy += q; gl_Position = projectionMatrix * v; vK = aK; vK.a *= smoothstep(.2 + aP.w * .5, 1. + aP.w * 1.7, vDist); /* big puffs and flames thin out before they can fill the screen */
   float cell = aQ.y; vUv = (vec2(mod(cell, 4.), 3. - floor(cell * .25)) + (position.xy + .5) * .98 + .01) * .25; }
 `;
 export const PARTICLE_FRAG = /* glsl */`
@@ -595,4 +603,4 @@ gl_FragColor = vec4(vK.rgb, a);
 }`;
 export const SHAFT_VERT = /* glsl */`varying vec2 vUv; varying vec3 vW; void main() { vUv = uv; vec4 w = modelMatrix * vec4(position, 1.); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`;
 export const SHAFT_FRAG = /* glsl */`uniform float uTime; uniform vec3 uSunCol; uniform float uI; uniform sampler2D uNoise; varying vec2 vUv; varying vec3 vW;
-void main() { float d = length(cameraPosition - vW); float e = sin(vUv.x * 3.14159); e *= e; float n = texture2D(uNoise, vec2(vUv.x * .7 + uTime * .006, vUv.y * .12 + uTime * .003)).r; float a = e * smoothstep(0., .25, vUv.y) * smoothstep(1., .55, vUv.y) * (.35 + n) * smoothstep(3., 14., d) * uI; gl_FragColor = vec4(uSunCol * a, 1.); }`;
+void main() { vec3 V = cameraPosition - vW; float d = length(V); float e = sin(vUv.x * 3.14159); e *= e * smoothstep(.06, .55, abs(dot(V / d, normalize(cross(dFdx(vW), dFdy(vW)))))); /* a sheet seen from its edge would show as a hard line, so it fades out first */ float n = texture2D(uNoise, vec2(vUv.x * .7 + uTime * .006, vUv.y * .12 + uTime * .003)).r; float a = e * smoothstep(0., .25, vUv.y) * smoothstep(1., .55, vUv.y) * (.35 + n) * smoothstep(3., 14., d) * uI; gl_FragColor = vec4(uSunCol * a, 1.); }`;

@@ -187,7 +187,7 @@ export class Creature {
   constructor(kind, o = {}) {
     const s = this.spec = getSpec(kind, !!o.hi); this.kind = kind; this.scale = o.scale || 1; this.up = V(0, 1, 0); this.pos = V(); this.quat = new THREE.Quaternion(); this.phase = Math.random(); this.t = Math.random() * 10; this.air = 0; this.crouch = 0; this.slump = 0; this.mand = 0; this.headYaw = 0; this.headPitch = 0; this.lean = 0; this.roll = 0; this.alive = true; this.curl = 0; this.vy = null;
     const bones = Array.from({ length: s.R.nb }, () => new THREE.Bone()); this.sk = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())); this.sk.computeBoneTexture(); this.sk.update = () => { }; this.B = this.sk.boneMatrices;
-    const m = this.mesh = new THREE.SkinnedMesh(s.geo, mat('chitin', { ...SKINS[o.skin || kind], ...(o.mat || {}) })); m.bindMode = 'detached'; m.skeleton = this.sk; m.frustumCulled = false; m.matrixAutoUpdate = false; cast(m, false);
+    const m = this.mesh = new THREE.SkinnedMesh(s.geo, mat('chitin', { ...SKINS[o.skin || kind], ...(kind === 'spider' || kind === 'beetle' ? { see: 1 } : {}), ...(o.mat || {}) })); m.bindMode = 'detached'; m.skeleton = this.sk; m.frustumCulled = false; m.matrixAutoUpdate = false; cast(m, false);
     this.legs = s.legs.map(l => ({ l, foot: V(), from: V(), sw: false, init: false })); this.body = new THREE.Matrix4(); this.vel = V(); this.ground = o.ground || null;
     this.arms = (s.arms || []).map(a => ({ a, tgt: V(), k: 0, open: .25, hand: V() })); this.tailTgt = V(); this.tailK = 0; this.tailTip = V();
   }

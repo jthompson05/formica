@@ -6,7 +6,7 @@ const swat = (L, s, o = {}) => O.slamOf(L, s, { h: 8.5, arm: 34, r: 3.7, rz: 3.7
 const cube = () => box(3.4, 3.2, 3.4, .16, .16, 2);
 
 export default {
-  name: 'Picnic Panic', blurb: 'Sunday lunch. Nobody has noticed you yet. Keep it that way.', hint: 'Watch for the shadow of the swatter. It always lands in the same place.',
+  mapWater: [[214, 96, 78], [168, 40, 36]], name: 'Picnic Panic', blurb: 'Sunday lunch. Nobody has noticed you yet. Keep it that way.', hint: 'Watch for the shadow of the swatter. It always lands in the same place.',
   accent: '#a5562a', music: 'heist', env: 'meadow', sun: { az: 60, el: 48, col: [4.9, 4.3, 3.4] }, fog: [.0042, .04, -2, .85], fogTint: [1, 1.02, 1.04], fogSun: .06, wind: [.8, .6, .28, 1], npl: 3, waterY: -2.4, absorb: [.05, .55, .5],
   look: { exposure: .98, sat: 1.12, bloom: .09, gain: [1.02, 1, .98] }, sky: { glow: .8, haze: .4, k: 1 },
   sets: ['grassmoss', 'gingham', 'soil', 'sandstone', 'plate', 'steel', 'bark', 'roughwood', 'tablewood', 'mossrock', 'blade', 'm:rocks', 'm:teaset', 'm:basket', 'm:spoon', 'm:knife', 'm:apple', 'm:lemon', 'm:lime', 'm:bowl', 'm:jug', 'm:baseball', 'm:board', 'm:dandelion', 'm:weed', 'm:bun'],
@@ -26,7 +26,7 @@ export default {
     // 3. spoon balanced on a lemon
     const fp = L.P(93, 0, -9.4); L.model('lemon', 0, fp, 8.8, 0, {}); const see = O.seesaw(L, 93, { geo: A.model('spoon', 0), gs: 17, len: 17, y: .1, base: L.P(93).y - 1.1, max: .2, material: mat('m:spoon', {}) }); O.hopNav(L, 84, 102, [{ p: L.P(87, 0, .9), r: 1, jump: true, lim: 12 }, { p: L.P(99.5, 0, .8), r: 1.1, slow: .8, lim: 12 }]); L.crystalRow(88, 98, 3, { air: .4, y: 1 });
     // 4. cake
-    L.checkpoint(108); foodSite(L, 118, { lat: 11, big: 17, ry: 2.4, pm: plastic([1, 1, 1]) });
+    L.checkpoint(108); foodSite(L, 118, { lat: 22, big: 15, sink: -.042, ry: 2.4, pm: plastic([1, 1, 1]) });
     // 5. fly swatters
     const Z = [[137, 0], [149, .9], [161, 1.9]].map(([s, ph], i) => swat(L, s, { ph, yaw: i % 2 ? Math.PI : 0, col: [[.9, .12, .1], [.1, .35, .9], [.95, .6, .05]][i] })); O.gates(L, Z.map((z, i) => ({ a: 131.6 + i * 12, b: 143 + i * 12, safe: () => z.safeFor(.95) }))); L.crystalRow(131, 167, 7); L.checkpoint(174);
     // 6. chocolate layer cake cliff
@@ -45,7 +45,7 @@ export default {
     // 11. last dash: swatters and a wasp
     L.checkpoint(372); const E = [[383, 0], [392.5, 1.2], [402, .3]].map(([s, ph], i) => swat(L, s, { ph, period: 2.3, hold: .4, yaw: i % 2 ? 0 : Math.PI, col: [[.95, .6, .05], [.9, .12, .1], [.15, .6, .25]][i] })); O.gates(L, E.map((z, i) => ({ a: 378 + i * 9.5, b: 387.9 + i * 9.5, safe: () => z.safeFor(.8) }))); new O.Wasp(L, L.Gd(398, 0), { gap: 3 }); L.crystalRow(379, 406, 5);
     // dressing: the picnic itself
-    const M = (n, p, s, l, k, y = 0, o = {}) => L.model(n, p, L.Gd(s, l), k, y, { sink: .01, ...o }); M('basket', 0, 60, 34, 52, .5); M('teaset', 8, 22, -20, 22, 1); M('teaset', 0, 40, 16, 13, 2); M('teaset', 4, 40, 16, 0.01, 0); M('jug', 0, 84, -23, 24, 2.2); M('bowl', 0, 112, -20, 24, 0); M('apple', 0, 128, -17, 13, 1); M('lemon', 0, 140, -16, 10, 2, { rz: 1.2 }); M('teaset', 1, 158, 17, 14, .5); M('board', 0, 172, -25, 34, 1.1); M('bun', 0, 172, -25, 17, 1, { sink: -.18 }); M('teaset', 6, 205, 18, 14, 1); M('teaset', 3, 224, -19, 20, .3); M('lime', 0, 224, -19, 8, 1, { sink: -.12 }); M('teaset', 0, 250, 19, 16, 1.4); M('jug', 0, 288, 23, 26, 1); M('basket', 0, 320, -36, 54, 2); M('teaset', 8, 345, 22, 22, 3); M('bowl', 0, 378, -23, 22, 1); M('apple', 0, 410, 18, 13, 2); M('baseball', 0, 300, -17, 13, 0); M('teaset', 2, 118, 11, 24, 0, { sink: .02 });
+    const M = (n, p, s, l, k, y = 0, o = {}) => L.model(n, p, L.Gd(s, l), k, y, { sink: .01, ...o }); M('basket', 0, 60, 34, 52, .5); M('teaset', 8, 22, -20, 22, 1); M('teaset', 0, 40, 16, 13, 2); M('teaset', 4, 40, 16, 0.01, 0); M('jug', 0, 84, -23, 24, 2.2); M('bowl', 0, 112, -20, 24, 0); M('apple', 0, 128, -17, 13, 1); M('lemon', 0, 140, -16, 10, 2, { rz: 1.2 }); M('teaset', 1, 158, 17, 14, .5); M('board', 0, 172, -25, 34, 1.1, { sink: .025 }); M('bun', 0, 172, -25, 17, 1, { sink: -.13 }); M('teaset', 6, 205, 18, 14, 1); M('teaset', 3, 224, -19, 20, .3); M('lime', 0, 224, -19, 8, 1, { sink: -.12 }); M('teaset', 0, 250, 19, 16, 1.4); M('jug', 0, 288, 23, 26, 1); M('basket', 0, 320, -36, 54, 2); M('teaset', 8, 345, 22, 22, 3); M('bowl', 0, 378, -23, 22, 1); M('apple', 0, 410, 18, 13, 2); M('baseball', 0, 300, -17, 13, 0); M('teaset', 2, 118, 22, 24, 0, { sink: .02 });
     L.grass(3600, { h: [8, 17], d: [19, 30] }); L.plants('dandelion', 40, { s: [14, 26], d: [20, 29] }); L.plants('weed', 30, { s: [12, 20], d: [20, 29] }); const crumbs = mat('m:rocks', { color: [2.1, 1.6, 1.0], inst: 1 }); for (let i = 0; i < 260; i++) { const q = L.Gd(L.r.r(8, 425), L.r.s(16)); L.put(A.model('rocks', i % 6), crumbs, T(q.x, q.y, q.z, i, L.r.r(.12, .55)), [1, 1, 1], { small: true }); } L.leaves(50, { size: [3, 6], autumn: .15, d: [-4, 14] }); L.motes({ n: 160 });
   },
 };

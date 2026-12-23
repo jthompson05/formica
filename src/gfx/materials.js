@@ -37,6 +37,7 @@ export function mat(set, o = {}) {
   if (o.double || o.grass) d.DOUBLE = 1; if (o.hue) d.HUE = 1; if (o.grass) d.GRASS = 1;
   if (o.sway) { d.SWAY = 1; u.uSway = { value: o.sway }; }
   if (o.fade != null) { d.FADE = 1; u.uAlpha = { value: o.fade }; }
+  if (o.see || o.hue || (o.grass && Q.key !== 'low') || /^m:(fern|sorrel|branches|weed|deadbranch|barkbits)/.test(set)) d.SEE = 1;
   const m = new THREE.ShaderMaterial({ vertexShader: S.VERT, fragmentShader: S.FRAG, uniforms: u, defines: d, side: o.double || o.grass ? THREE.DoubleSide : THREE.FrontSide, transparent: o.fade != null, depthWrite: o.fade == null || !!o.fadeWrite });
   m.userData = { set, o }; cache.set(key, m); return m;
 }

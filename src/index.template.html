@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Formica</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-34 -50 68 104'%3E%3Cpath fill='%23e6d3ac' d='M-34-50h68v104h-68z'/%3E%3Cg fill='%238c2a1b' stroke='%238c2a1b' stroke-linecap='round'%3E%3Cpath stroke='none' d='M0-35c6 0 9 4 9 9 0 6-4 10-9 10s-9-4-9-10c0-5 3-9 9-9zM0-17c5 0 7 4 7 9s-2 11-7 11-7-6-7-11 2-9 7-9zM0 8c9 0 14 8 14 17S8 46 0 46s-14-12-14-21S-9 8 0 8z'/%3E%3Cpath fill='none' stroke-width='4' d='M-6-12c-9-4-13-9-15-19M6-12c9-4 13-9 15-19M-7-7c-11 1-17 4-22 11M7-7c11 1 17 4 22 11M-6-1c-8 5-12 14-13 27M6-1c8 5 12 14 13 27'/%3E%3C/g%3E%3C/svg%3E">
 <meta name="claude:search" content="Formica is a 3D platformer game that runs in the browser. You play a single ant who finds food in ten miniature worlds, from a garden path to a kitchen counter, a workshop and a campfire at night, then carries it home to the mound past traps, bugs, water and five giant boss insects. Realistic lighting, shadows and reflections, a minimap, a medieval interface of vellum, oak and wax seals, orchestral music and quality settings for slow computers.">
@@ -33,7 +33,7 @@ button:focus,input:focus{outline:none}
 #load{background:#24130a var(--leather,none) center/34rem;z-index:60;flex-direction:column;justify-content:center;padding:0 clamp(3.4rem,11vw,12rem);transition:opacity .28s}
 #load::before,#load::after{content:"";position:absolute;inset:1.7rem;border:2px solid rgba(0,0,0,.5);box-shadow:0 1px 0 rgba(255,206,140,.13),inset 0 1px 0 rgba(255,206,140,.13)}
 #load::after{inset:2.35rem;border-width:1px}
-#load.out{opacity:0;pointer-events:none}
+#load.out{opacity:0;pointer-events:none}#load.stop .bar{display:none}
 #load .n{font-size:1.35rem;margin-bottom:.5rem;color:var(--ochre)}
 #load h2{font:400 clamp(3rem,8.4vw,7.4rem)/.98 var(--disp);max-width:13ch;text-wrap:balance;color:var(--ochre);text-shadow:0 -1px 0 rgba(0,0,0,.6),0 1px 0 rgba(255,232,178,.35)}
 #load p{max-width:46ch;margin:1.3rem 0 2.9rem;font-size:1.28rem;line-height:1.5;color:#dcc49a}
@@ -108,7 +108,7 @@ input[type=checkbox]::after{content:"";position:absolute;inset:0;background:var(
 input[type=checkbox]:checked::before{opacity:0}input[type=checkbox]:checked::after{opacity:1;animation:stamp .2s var(--out)}
 input[type=checkbox]:focus-visible::before,input[type=checkbox]:hover::before{border-style:solid;border-color:var(--rub);opacity:1;inset:-.12em}
 .leaf .back{margin-top:auto;align-self:flex-start}
-.leaf p{font-size:1.2em;line-height:1.42;margin-top:.8em}#help .leaf{padding-top:4em;padding-bottom:4em}#help .leaf p{line-height:1.36;margin-top:.7em}#help h2{margin-bottom:.38em}#help .keys{gap:.48em 1.2em}.leaf .cred{font-size:1.02em;color:var(--soft);margin-top:1.3em}
+.leaf p{font-size:1.2em;line-height:1.42;margin-top:.8em}#help .leaf{padding-top:3.7em;padding-bottom:3.7em}#help .leaf p{font-size:1.14em;line-height:1.34;margin-top:.62em}#help h2{font-size:2.8em;margin-bottom:.32em}#help .keys{gap:.36em 1.2em;font-size:1.16em}.leaf .cred{font-size:1.02em;color:var(--soft);margin-top:1.3em}
 .keys{display:grid;grid-template-columns:auto 1fr;gap:.6em 1.2em;align-items:center;font-size:1.22em;line-height:1.2;margin-right:-1.4em}
 kbd{font:400 1em/1 var(--disp);display:inline-block;padding:.3em .55em .26em;border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:.16em;background:rgba(255,246,220,.42)}
 #lose{align-items:center;justify-content:center}#lose .leaf{padding-top:4.2em}#lose h2{font-size:2.62em;white-space:nowrap;margin-bottom:.2em}#lose #lwhy{font-size:1.42em;line-height:1.36;margin-top:.5em}#lose #ltip{color:var(--soft);font-size:1.26em;margin-top:.7em}
@@ -131,9 +131,9 @@ kbd{font:400 1em/1 var(--disp);display:inline-block;padding:.3em .55em .26em;bor
 .sign::before{left:10.6%}.sign::after{right:10.6%}
 .sign h2{font:400 2.75em/1 var(--disp);color:#efc673;align-self:center;text-shadow:0 -1px 0 rgba(0,0,0,.8),0 1px 1px rgba(0,0,0,.6)}
 .sign .ln{display:flex;justify-content:center;align-items:center}
-.sign button{font-size:2.12em;line-height:1.1;color:#170a03;text-shadow:0 1px 0 rgba(255,214,156,.55),0 0 1px #170a03;padding:.2em 0}
+.sign button{font-size:2.12em;line-height:1.1;color:#e6c39a;text-shadow:0 -1px 0 rgba(0,0,0,.85),0 0 3px rgba(20,8,2,.7),0 1px 0 rgba(255,214,156,.12);padding:.2em 0}
 .sign button::before{background-image:var(--antg)}
-.sign button:hover,.sign button:focus-visible{color:#f7d693;text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.75)}
+.sign button:hover,.sign button:focus-visible{color:#ffd984;text-shadow:0 -1px 0 rgba(0,0,0,.85),0 1px 2px rgba(0,0,0,.75)}
 
 /* in play. The dark scorched patches behind this text are drawn by the renderer, not by the browser */
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10;display:none;text-shadow:0 1px 2px rgba(0,0,0,.75)}
@@ -162,6 +162,17 @@ kbd{font:400 1em/1 var(--disp);display:inline-block;padding:.3em .55em .26em;bor
 #fps{position:absolute;right:1.4rem;bottom:1.1rem;font-size:1.05rem;font-variant-numeric:lining-nums}
 #lock{position:absolute;left:50%;top:60%;transform:translateX(-50%);font-size:1.3rem;display:none}
 .fc{position:fixed;left:0;top:0;width:.8rem;height:.8rem;background:#f6ecd4;border:1px solid #8b6a3e;z-index:12;pointer-events:none}
+/* thumbs */
+canvas#gl,#pad{touch-action:none}#pad{position:fixed;inset:0;z-index:11;display:none;pointer-events:none;-webkit-user-select:none;-webkit-touch-callout:none}.touch #pad.on{display:block}
+#stick{position:absolute;width:max(9rem,116px);height:max(9rem,116px);margin:calc(max(9rem,116px)*-.5);background:radial-gradient(rgba(24,12,5,.42) 60%,transparent 61%),var(--ring) center/100% 100%;opacity:0;transition:opacity .12s}#stick.on{opacity:.92}#stick i{position:absolute;inset:29%;background:var(--seal) center/contain no-repeat}
+#pad button{position:absolute;pointer-events:auto;text-align:center;color:var(--cream);text-shadow:0 1px 2px #000;background:radial-gradient(rgba(24,12,5,.62) 60%,transparent 61%),var(--ring) center/100% 100%;font-size:max(1.3rem,15px);opacity:.9;transition:transform .07s}#pad button.dn{transform:scale(.92);color:var(--ochre)}
+#tj{right:calc(1.6rem + env(safe-area-inset-right));bottom:1.6rem;width:max(8.4rem,104px);height:max(8.4rem,104px)}#ta{right:calc(1.6rem + max(8.4rem,104px) + env(safe-area-inset-right));bottom:1.2rem;width:max(6rem,76px);height:max(6rem,76px)}
+#tp{left:50%;top:4.6rem;width:max(3.4rem,44px);height:max(3.4rem,44px);margin-left:calc(max(3.4rem,44px)*-.5)}#tp::before{content:"";position:absolute;inset:34% 37%;border:solid var(--cream);border-width:0 .28rem}
+.touch .purse kbd{display:none}.touch #toast{bottom:auto;top:9.4rem;max-width:min(24rem,44vw);font-size:1.25rem;pointer-events:auto}.touch #combo{top:8.75rem;left:11rem}.touch #bossb{--w:min(40rem,44vw)}.touch #bossn b{font-size:1.5rem}.touch #bossn small{display:none}.touch #bintro b{font-size:clamp(2.4rem,6vw,5rem)}
+.touch .obj{left:50%;top:1rem;transform:translateX(-50%);padding:0 1.2rem;height:2.5rem;font-size:1.25rem}
+@media(max-height:500px){#menu{padding:18px 34px 14px}#menu h1{font-size:62px}#menu .sub{font-size:14px;margin-top:8px;line-height:1.4}.nav button{font-size:20px;padding:4px 0}.foot{font-size:11px;line-height:1.45}}
+.tk{display:none}.touch .kk{display:none}.touch .tk{display:grid}
+#turn{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;text-align:center;padding:2rem;background:#24130a var(--leather,none) center/34rem;color:var(--ochre);font-size:2rem;line-height:1.3}@media(orientation:portrait) and (max-width:600px) and (pointer:coarse){#turn{display:flex}}
 /* duels */
 #bossn{position:absolute;left:50%;bottom:6.1rem;transform:translateX(-50%);padding:.45rem 1.8rem .4rem;display:flex;align-items:baseline;gap:1rem;white-space:nowrap;opacity:0;transition:opacity .2s}#bossn b{font:400 2rem/1 var(--disp)}#bossn small{font-size:1.15rem;color:#e2c996}
 #bossb{position:absolute;left:50%;bottom:1.5rem;--w:min(52rem,78vw);width:var(--w);height:calc(var(--w)*.08387);margin-left:calc(var(--w)*-.5);opacity:0;transform:translateY(2rem);transition:opacity .2s,transform .28s var(--out)}
@@ -202,6 +213,8 @@ kbd{font:400 1em/1 var(--disp);display:inline-block;padding:.3em .55em .26em;bor
   <div id="prompt">It's stunned! Jump on its back</div>
   <div id="bintro"><b></b><small></small></div>
 </div>
+<div id="pad"><div id="stick"><i></i></div><button id="tj" tabindex="-1">Jump</button><button id="ta" tabindex="-1">Acid</button><button id="tp" tabindex="-1" aria-label="Pause"></button></div>
+<div id="turn">Turn your phone sideways to play</div>
 <div class="scr" id="menu">
   <div><h1>Formica</h1><p class="sub">You are one ant. Find the food, then carry it home to the mound through ten worlds that were never built for something your size.</p></div>
   <div class="nav" id="mainnav"></div>
@@ -212,7 +225,7 @@ kbd{font:400 1em/1 var(--disp);display:inline-block;padding:.3em .55em .26em;bor
   <section class="pg r" aria-live="polite"><div class="minia"><div class="im" id="pvi"></div><div class="fr"></div><div class="sl0" id="pvl"></div></div><h3 id="pvt"></h3><p id="pvb"></p><p id="pvw"></p><div class="pvf"><button class="pick act" id="pvg">Set out</button><span id="pvs"></span></div></section>
 </div></div>
 <div class="scr" id="opts"><div class="leaf"><h2>Settings</h2><div id="optrows"></div><p class="cred">Music by Scott Buckley, released under CC-BY 4.0, shortened to loop. www.scottbuckley.com.au</p><button class="pick act back" data-act="optback">Done</button></div></div>
-<div class="scr" id="help"><div class="leaf"><h2>Controls</h2><div class="keys"><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span><span>Walk</span><span><kbd>Mouse</kbd></span><span>Look around</span><span><kbd>Space</kbd></span><span>Jump. Hold it to jump higher</span><span><kbd>Shift</kbd></span><span>Run. Running jumps go further</span><span><kbd>F</kbd> or click</span><span>Spray acid to stun bugs</span><span><kbd>Esc</kbd></span><span>Pause</span></div><p>Push into rough bark and roots to climb them. Land on top of beetles and wasps to squash them.</p><p>You have three shields for a whole level. Each hit or fall breaks one. Lose all three and the level starts again. Dew flags don't mend them. Honeydew mends one, once a level: it appears after your first loss, and a bug guards it.</p><p>Bosses draw every attack on the ground before it lands. Dodge the big one and the boss is stunned: jump on the glowing spot.</p><button class="pick act back" data-act="helpback">Done</button></div></div>
+<div class="scr" id="help"><div class="leaf"><h2>Controls</h2><div class="keys tk"><span>Left thumb</span><span>Walk. Push to the rim to run</span><span>Right thumb</span><span>Look around</span><span><kbd>Jump</kbd></span><span>Hold it to jump higher</span><span><kbd>Acid</kbd></span><span>Stun bugs in front of you</span></div><div class="keys kk"><span><kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></span><span>Walk</span><span><kbd>Mouse</kbd></span><span>Look around</span><span><kbd>Space</kbd></span><span>Jump. Hold it to jump higher</span><span><kbd>Shift</kbd></span><span>Run. Running jumps go further</span><span><kbd>F</kbd> or click</span><span>Spray acid to stun bugs</span><span><kbd>R</kbd></span><span>Back to the last flag</span><span><kbd>Esc</kbd></span><span>Pause</span></div><p>Push into rough bark and roots to climb them.</p><p>You have three shields for a whole level. Each hit or fall breaks one. Lose all three and the level starts again. Dew flags don't mend them. Honeydew mends one, once a level: it appears after your first loss, and a bug guards it.</p><p>Bosses draw every attack on the ground before it lands. Dodge the big one and the boss is stunned: jump on the glowing spot.</p><button class="pick act back" data-act="helpback">Done</button></div></div>
 <div class="scr" id="pause"><div class="sign"><div class="bd"><h2>Paused</h2>
   <div class="ln"><button class="pick" data-act="resume" data-first>Resume</button></div>
   <div class="ln"><button class="pick" data-act="retry">Restart level</button></div>
