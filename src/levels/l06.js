@@ -5,7 +5,7 @@ const swing = mv => { const c = V(); return { p: () => c.copy(mv.pos).setY(mv.po
 
 export default {
   name: 'The Weaver', blurb: 'Under the roots the light goes grey, and every thread leads to the same place.', hint: 'Tight webs bounce. Loose webs hold you. Acid (F) stuns spiders for a moment.',
-  accent: '#5b3f5e', music: 'witch', guard: 'spider', noAid: [[318, 334]], arena: { s: 456, r: 15 }, widths: [{ s0: 443, s1: 469, w: 14.5 }], env: 'dusk', sun: { az: 200, el: 24, col: [2.6, 1.35, .95] }, fog: [.0125, .06, -1, .97], fogTint: [.82, .8, 1.08], fogSun: .16, wind: [.8, .5, .2, .7], npl: 6, waterY: null, lamp: [1.5, 1.25, 1.1, 9],
+  accent: '#5b3f5e', music: 'witch', guard: 'spider', noAid: [[318, 334]], arena: { s: 456, r: 15 }, widths: [{ s0: 443, s1: 469, w: 14.5 }], env: 'dusk', sun: { az: 200, el: 24, col: [2.6, 1.35, .95] }, fog: [.0125, .06, -1, .97], fogTint: [.82, .8, 1.08], fogSun: .10, fogCap: .5, wind: [.8, .5, .2, .7], npl: 6, waterY: null, lamp: [1.5, 1.25, 1.1, 9],
   look: { exposure: 1.28, sat: .98, bloom: .15, lift: [.002, .002, .008], gain: [1, .98, 1.05], contrast: .3 }, sky: { glow: 1, haze: .8, k: .75 },
   sets: ['forest', 'leaflitter', 'darkrock', 'moss', 'bark', 'pinebark', 'willow', 'roughwood', 'blade', 'web', 'mossrock', 'm:rocks', 'm:boulder', 'm:stump', 'm:trunk', 'm:branches', 'm:barkbits', 'm:fern', 'm:deadbranch'],
   food: { model: 'pomegranate', name: 'pomegranate', size: 1.2, crumb: [1.6, .3, .3] }, dust: [.42, .38, .36], audio: { amb: { wind: .7, crickets: .8 }, root: 98, scale: [0, 1, 3, 5, 7, 8], chords: [0, 1, 3, 0], bpm: 52, dens: .3, bright: 600 },

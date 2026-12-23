@@ -24,6 +24,9 @@ varying vec3 vW, vN;
 varying vec2 vUv;
 varying vec4 vC;
 varying vec3 vSS, vSD;
+#ifdef LOCAL
+uniform vec3 uLoc; varying vec3 vT, vTX, vTZ;
+#endif
 #ifdef LEAFRECT
 uniform vec4 uRect;
 #endif
@@ -78,6 +81,12 @@ void main() {
     #endif
     vec4 wp = M * vec4(p, 1.);
     mat3 m3 = mat3(M);
+    #ifdef LOCAL
+      vT = position * uLoc.z + vec3(uLoc.x, 0., uLoc.y); vTX = normalize(m3[0]); vTZ = normalize(m3[2]);
+      #ifdef USE_INSTANCING
+        vT.xz += vec2(3.71, 5.13) * float(gl_InstanceID);
+      #endif
+    #endif
     n = m3 * (n / vec3(dot(m3[0], m3[0]), dot(m3[1], m3[1]), dot(m3[2], m3[2])));
   #endif
 #endif
@@ -101,7 +110,7 @@ uniform vec3 uSH[9];
 uniform samplerCube uEnv;
 uniform vec4 uEnvR;   // cos, sin, specular intensity, ambient intensity
 uniform vec4 uFog;    // density, height falloff, base y, max
-uniform vec3 uFogTint; uniform float uFogSun;
+uniform vec3 uFogTint; uniform float uFogSun, uFogCap;
 uniform sampler2D uNoise;
 uniform highp sampler2DShadow uShS, uShD;
 uniform vec4 uShT;    // static texel, dynamic texel, softness, unused
@@ -173,6 +182,7 @@ vec3 applyFog(vec3 col, vec3 W, vec3 vd, float dist) {
   float f = min(uFog.w, 1. - exp(-max(0., dist - 6.) * uFog.x * hf));
   vec3 fc = envSpec(vec3(vd.x, abs(vd.y) * .6 + .08, vd.z), 3.5) * uFogTint;
   fc += uSunCol * uFogSun * pow(max(0., dot(vd, uSunDir)), 5.);
+  float fl = max(fc.r, max(fc.g, fc.b)); if (uFogCap > 0. && fl > uFogCap) fc *= (uFogCap + (fl - uFogCap) / (1. + 2. * (fl - uFogCap) / uFogCap)) / fl; /* haze in front of the sun stays a colour instead of going white */
   return mix(col, fc, f);
 }
 `;
@@ -183,6 +193,17 @@ varying vec3 vW, vN;
 varying vec2 vUv;
 varying vec4 vC;
 varying vec3 vSS, vSD;
+#ifdef LOCAL
+/* things that move carry their own patterns with them: everything below that is painted by position uses the object's space instead of the world's */
+varying vec3 vT, vTX, vTZ;
+#define TP vT
+#define TUP(n) dot(n, cross(vTZ, vTX))
+#define TDIR(o) (vTX * (o).x + vTZ * (o).y)
+#else
+#define TP vW
+#define TUP(n) (n).y
+#define TDIR(o) vec3((o).x, 0., (o).y)
+#endif
 uniform sampler2D tC, tN;
 uniform vec3 uColor;      // albedo multiplier
 uniform vec4 uPbr;        // roughness mul, roughness add, metalness, normal strength
@@ -283,11 +304,11 @@ void main() {
   #endif
   rough = nr.z;
   N = perturb(Ng, vW, uv, (nr.xy * 2. - 1.) * uPbr.w);
-  if (uUvS.z > 0.) { float m = texture2D(uNoise, vW.xz * .021 + vW.y * .017).r; alb *= mix(1., .55 + .9 * m, uUvS.z); }
+  if (uUvS.z > 0.) { float m = texture2D(uNoise, TP.xz * .021 + TP.y * .017).r; alb *= mix(1., .55 + .9 * m, uUvS.z); }
   #ifdef TOP
-    { float m = texture2D(uNoise, vW.xz * .09).r; float t = smoothstep(uTopB.y - uTopB.z, uTopB.y + uTopB.z, N.y * .45 + Ng.y * .55 + (m - .5) * .9) * uTopB.w;
-      if (t > .01) { vec2 q = vW.xz * uTopB.x; vec3 c2 = texture2D(tC2, q).rgb; vec3 n2 = texture2D(tN2, q).xyz; vec2 o = n2.xy * 2. - 1.;
-        alb = mix(alb, c2, t); rough = mix(rough, n2.z, t); N = normalize(mix(N, normalize(Ng + vec3(o.x, 0., o.y) * .8), t)); metal *= 1. - t; } }
+    { float m = texture2D(uNoise, TP.xz * .09).r; float t = smoothstep(uTopB.y - uTopB.z, uTopB.y + uTopB.z, TUP(N) * .45 + TUP(Ng) * .55 + (m - .5) * .9) * uTopB.w;
+      if (t > .01) { vec2 q = TP.xz * uTopB.x; vec3 c2 = texture2D(tC2, q).rgb; vec3 n2 = texture2D(tN2, q).xyz; vec2 o = n2.xy * 2. - 1.;
+        alb = mix(alb, c2, t); rough = mix(rough, n2.z, t); N = normalize(mix(N, normalize(Ng + TDIR(o) * .8), t)); metal *= 1. - t; } }
   #endif
 #endif
 
@@ -295,11 +316,11 @@ void main() {
 
 #ifdef WET
   { // rain-soaked surfaces: darker, glossier, standing water in noise-driven hollows
-    float up = clamp(Ng.y * 1.5 - .5, 0., 1.), m = texture2D(uNoise, vW.xz * .037).r;
+    float up = clamp(Ng.y * 1.5 - .5, 0., 1.), m = texture2D(uNoise, TP.xz * .037).r;
     float w = clamp(uWet.x * (.55 + .45 * up) + wetV, 0., 1.);
     float pud = smoothstep(.02, .09, uWet.y + wetV * .6 - m + (1. - rough) * .02) * smoothstep(.93, .985, Ng.y);
     alb *= mix(1., .52, w); rough = mix(rough, rough * .42 + .05, w);
-    vec2 rp = texture2D(uNoise, vW.xz * .16 + uTime * .02).rb - .5;
+    vec2 rp = texture2D(uNoise, TP.xz * .16 + uTime * .02).rb - .5;
     N = normalize(mix(N, normalize(vec3(rp.x * .05, 1., rp.y * .05)), pud)); rough = mix(rough, .045, pud); alb *= mix(1., .55, pud);
   }
 #endif
@@ -364,7 +385,13 @@ void main() {
 #endif
 #ifdef EMIS
   if (uEmis.w < .5) col += uEmis.rgb * alb;
-  else if (uEmis.w < 1.5) { vec3 an = abs(vN); vec2 e = (an.y > .55 ? vW.xz : an.x > an.z ? vW.zy : vW.xy) * .13; float sp = uEmis.w - 1., n1e = texture2D(uNoise, e * .37 + uTime * .0025).r, n2e = texture2D(uNoise, e * 1.3 + n1e * .22).r; float rg = 1. - smoothstep(0., .075, abs(n2e - .5)); rg *= rg; float ms = smoothstep(.5, .7, n1e), heat = clamp(rg * mix(ms, 1., sp) + sp * (.25 + .75 * n2e), 0., 1.) * pow(clamp(1.3 - alb.g * 3., 0., 1.), 2.); col += uEmis.rgb * mix(vec3(1., .5, .25), vec3(1., 1.15, 1.3), heat) * heat * (.82 + .18 * sin(uTime * 2. + n1e * 24.)) * vC.a
+  else if (uEmis.w < 1.5) {
+  #ifdef LOCAL
+    vec3 an = abs(vec3(dot(vN, vTX), TUP(vN), dot(vN, vTZ)));
+  #else
+    vec3 an = abs(vN);
+  #endif
+    vec2 e = (an.y > .55 ? TP.xz : an.x > an.z ? TP.zy : TP.xy) * .13; float sp = uEmis.w - 1., n1e = texture2D(uNoise, e * .37 + uTime * .0025).r, n2e = texture2D(uNoise, e * 1.3 + n1e * .22).r; float rg = 1. - smoothstep(0., .075, abs(n2e - .5)); rg *= rg; float ms = smoothstep(.5, .7, n1e), heat = clamp(rg * mix(ms, 1., sp) + sp * (.25 + .75 * n2e), 0., 1.) * pow(clamp(1.3 - alb.g * 3., 0., 1.), 2.); col += uEmis.rgb * mix(vec3(1., .5, .25), vec3(1., 1.15, 1.3), heat) * heat * (.82 + .18 * sin(uTime * 2. + n1e * 24.)) * vC.a
   #ifdef TERRAIN
     * (1. - .9 * smoothstep(.05, .6, vC.r)) // the lane itself stays dark, so that on it a glow always means danger
   #endif
@@ -442,14 +469,15 @@ void main() {
 export const SKY_VERT = /* glsl */`varying vec3 vD; void main() { vD = position; vec4 p = projectionMatrix * vec4(mat3(viewMatrix) * position, 1.); gl_Position = p.xyww; }`;
 export const SKY_FRAG = /* glsl */`
 uniform sampler2D tSky; uniform vec4 uEnvR; uniform vec3 uSkyTint, uSunDir, uSunCol; uniform vec4 uSkyP; // range, sun glow, horizon fog, exposure
-uniform vec3 uFogTint; uniform samplerCube uEnv;
+uniform vec3 uFogTint; uniform samplerCube uEnv; uniform float uFogCap;
 varying vec3 vD;
+vec3 soft(vec3 c, float k) { float l = max(c.r, max(c.g, c.b)); return k > 0. && l > k ? c * (k + (l - k) / (1. + 2. * (l - k) / k)) / l : c; }
 void main() {
   vec3 d = normalize(vD), r = vec3(d.x * uEnvR.x - d.z * uEnvR.y, d.y, d.x * uEnvR.y + d.z * uEnvR.x);
   vec2 uv = vec2(atan(r.z, r.x) * .15915494 + (r.z < 0. ? 1. : 0.), acos(clamp(r.y, -1., 1.)) * .31830989);
-  vec3 c = pow(textureLod(tSky, vec2(uv.x, 1. - uv.y), 0.).rgb, vec3(2.6)) * uSkyP.x * uSkyTint * uSkyP.w;
+  vec3 c = pow(textureLod(tSky, vec2(uv.x, 1. - uv.y), 0.).rgb, vec3(2.6)) * uSkyP.x * uSkyTint * uSkyP.w; c = soft(c, uFogCap * 1.5);
   float s = max(0., dot(d, uSunDir)); c += uSunCol * (pow(s, 900.) * 9. + pow(s, 60.) * .55 + pow(s, 8.) * .12) * uSkyP.y;
-  vec3 fc = textureLod(uEnv, vec3(r.x, abs(d.y) * .6 + .08, r.z), 3.5).rgb * uFogTint;
+  vec3 fc = soft(textureLod(uEnv, vec3(r.x, abs(d.y) * .6 + .08, r.z), 3.5).rgb * uFogTint, uFogCap);
   c = mix(c, fc, uSkyP.z * exp(-max(0., d.y + .02) * 9.));
   gl_FragColor = vec4(c, 1.);
 }

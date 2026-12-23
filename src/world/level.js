@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { G, Q, DUMMY } from '../gfx/globals.js';
-import { LV, mat, cast, waterMat, resetMaterials } from '../gfx/materials.js';
+import { onObject, LV, mat, cast, waterMat, resetMaterials } from '../gfx/materials.js';
 import * as A from '../assets.js';
 import { World, Terrain, Collider } from './physics.js';
 import { GB, T, box, tube, lathe, blob, leaf, blade, rng, clamp, lerp, smooth, noise2, fbm2, noise3 } from './geo.js';
@@ -17,7 +17,7 @@ export class Level {
     const d = this.def; A.nextGen(); LV.npl = d.npl || 0; LV.wet = !!d.wet; LV.planar = d.reflect != null; LV.underwater = d.waterY != null; resetMaterials();
     if (Q.key === 'low') LV.npl = Math.min(LV.npl, 3);
     const sun = d.sun, el = sun.el * Math.PI / 180, az = sun.az * Math.PI / 180; G.uSunDir.value.set(Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az)); G.uSunCol.value.setRGB(...sun.col);
-    G.uFog.value.set(...d.fog); G.uFogTint.value.setRGB(...(d.fogTint || [1, 1, 1])); G.uFogSun.value = d.fogSun ?? .05; G.uWet.value.set(...(d.wet || [0, 0])); G.uWind.value.set(...(d.wind || [.8, .6, .35, 1.1])); G.uWater.value.set(d.waterY ?? -999, ...(d.absorb || [.35, .18, .14]));
+    G.uFog.value.set(...d.fog); G.uFogTint.value.setRGB(...(d.fogTint || [1, 1, 1])); G.uFogSun.value = d.fogSun ?? .05; G.uFogCap.value = d.fogCap ?? 0; G.uWet.value.set(...(d.wet || [0, 0])); G.uWind.value.set(...(d.wind || [.8, .6, .35, 1.1])); G.uWater.value.set(d.waterY ?? -999, ...(d.absorb || [.35, .18, .14]));
     for (let i = 0; i < G.uPlP.value.length; i++) { G.uPlP.value[i].set(0, -999, 0, 1); G.uPlC.value[i].set(0, 0, 0, 1); }
     const env = `env_${d.env}.webp`; const p1 = A.tex(env, false, { nomip: true, keep: true }), p2 = A.tex('noise.png', false, { keep: true, aniso: 1 }), p3 = A.tex('fx_c.webp', false, { keep: true, aniso: 1 }), p4 = A.tex('water_n.avif', false, { keep: true });
     await A.preload([...new Set(['chitin', 'soil', 'leaf', 'm:' + d.food.model, ...d.sets].filter(s => s !== 'm:null'))], f => progress(f * .7)); await Promise.all([p1, p2, p3, p4]);
@@ -104,7 +104,7 @@ export class Level {
   model(name, pc, p, s, ry = 0, o = {}) { const g = A.model(name, pc), m = T(p.x, p.y + (o.sink ? -o.sink * s : 0), p.z, ry, s, o.rx || 0, o.rz || 0); if (o.rest) this.settle(g, m); return this.add(g, mat('m:' + name, { rough: o.rough, color: o.color, top: o.moss, planar: false, sss: o.sss, ...(o.mat || {}) }), m, o); }
   // instanced scatter (no collision)
   put(geo, material, m, color, o = {}) { const e = m.elements, k = geo.uuid + '|' + material.id + '|' + Math.floor(e[12] / CELL) + '|' + Math.floor(e[14] / CELL); let b = this.inst.get(k); if (!b) this.inst.set(k, b = { geo, material, o, M: [], C: [] }); b.M.push(m); b.C.push(color || null); }
-  dynMesh(geo, material, o = {}) { if (geo instanceof GB) geo = geo.geo(); const m = new THREE.Mesh(geo, material); m.matrixAutoUpdate = false; if (o.cast !== false) cast(m, false); if (o.small) m.layers.set(L_SMALL); this.dyn.add(m); return m; }
+  dynMesh(geo, material, o = {}) { if (geo instanceof GB) geo = geo.geo(); const m = new THREE.Mesh(geo, onObject(material, this.dynN = (this.dynN || 0) + 1, o.ts)); m.matrixAutoUpdate = false; if (o.cast !== false) cast(m, false); if (o.small) m.layers.set(L_SMALL); this.dyn.add(m); return m; }
   finishStatics() {
     if (this.world.terrain) this.meshTerrain();
     const v = V(), nm = new THREE.Matrix3();

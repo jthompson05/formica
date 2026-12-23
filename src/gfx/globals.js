@@ -14,6 +14,7 @@ export const G = {
   uFog: { value: new THREE.Vector4(0.008, 0.05, 0, 1) },
   uFogTint: { value: new THREE.Color(1, 1, 1) },
   uFogSun: { value: 0.05 },
+  uFogCap: { value: 0 }, // 0 = no limit
   uNoise: { value: dummy },
   uShS: { value: null }, uShD: { value: null },
   uShSM: { value: new THREE.Matrix4() }, uShDM: { value: new THREE.Matrix4() },
@@ -30,7 +31,7 @@ export const G = {
   uRes: { value: new THREE.Vector2(1, 1) },
   uSC: { value: dummy }, uSZ: { value: dummy }, uPVP: { value: new THREE.Matrix4() }, uSP: { value: new THREE.Vector4(0, 0, 0, 0) }, // last frame's colour, linear depth and view-projection for screen-space reflections
 };
-export const FRAG_KEYS = ['uTime', 'uSunDir', 'uSunCol', 'uSH', 'uEnv', 'uEnvR', 'uFog', 'uFogTint', 'uFogSun', 'uNoise', 'uShS', 'uShD', 'uShT', 'uTop', 'uTopX', 'uPlayer4'];
+export const FRAG_KEYS = ['uTime', 'uSunDir', 'uSunCol', 'uSH', 'uEnv', 'uEnvR', 'uFog', 'uFogTint', 'uFogSun', 'uFogCap', 'uNoise', 'uShS', 'uShD', 'uShT', 'uTop', 'uTopX', 'uPlayer4'];
 export const VERT_KEYS = ['uShSM', 'uShDM', 'uPlayer', 'uWind'];
 
 export const QUALITY = {

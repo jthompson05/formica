@@ -7,7 +7,7 @@ const cube = () => box(3.4, 3.2, 3.4, .16, .16, 2);
 
 export default {
   mapWater: [[214, 96, 78], [168, 40, 36]], name: 'Picnic Panic', blurb: 'Sunday lunch. Nobody has noticed you yet. Keep it that way.', hint: 'Watch for the shadow of the swatter. It always lands in the same place.',
-  accent: '#a5562a', music: 'heist', env: 'meadow', sun: { az: 60, el: 48, col: [4.9, 4.3, 3.4] }, fog: [.0042, .04, -2, .85], fogTint: [1, 1.02, 1.04], fogSun: .06, wind: [.8, .6, .28, 1], npl: 3, waterY: -2.4, absorb: [.05, .55, .5],
+  accent: '#a5562a', music: 'heist', env: 'meadow', sun: { az: 60, el: 48, col: [4.9, 4.3, 3.4] }, fog: [.0042, .04, -2, .85], fogTint: [1, 1.02, 1.04], fogSun: .06, fogCap: 1.1, wind: [.8, .6, .28, 1], npl: 3, waterY: -2.4, absorb: [.05, .55, .5],
   look: { exposure: .98, sat: 1.12, bloom: .09, gain: [1.02, 1, .98] }, sky: { glow: .8, haze: .4, k: 1 },
   sets: ['grassmoss', 'gingham', 'soil', 'sandstone', 'plate', 'steel', 'bark', 'roughwood', 'tablewood', 'mossrock', 'blade', 'm:rocks', 'm:teaset', 'm:basket', 'm:spoon', 'm:knife', 'm:apple', 'm:lemon', 'm:lime', 'm:bowl', 'm:jug', 'm:baseball', 'm:board', 'm:dandelion', 'm:weed', 'm:bun'],
   food: { model: 'cake', name: 'slice of cake', size: 1.4, crumb: [2.2, 1.7, 1.2] }, dust: [.8, .75, .7], audio: { amb: { birds: .9, wind: .4, leaves: .3 }, root: 164.8, scale: [0, 2, 4, 7, 9], chords: [0, 4, 3, 1], bpm: 84, pulse: .4 },

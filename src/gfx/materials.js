@@ -36,10 +36,17 @@ export function mat(set, o = {}) {
   if (o.alpha) { d.ALPHA = 1; u.uCut = { value: o.alpha }; }
   if (o.double || o.grass) d.DOUBLE = 1; if (o.hue) d.HUE = 1; if (o.grass) d.GRASS = 1;
   if (o.sway) { d.SWAY = 1; u.uSway = { value: o.sway }; }
+  if (o.loc) { d.LOCAL = 1; u.uLoc = { value: new THREE.Vector3(o.loc[0] * 13.7, o.loc[0] * 7.3, o.loc[1]) }; }
   if (o.fade != null) { d.FADE = 1; u.uAlpha = { value: o.fade }; }
   if (o.see || o.hue || (o.grass && Q.key !== 'low') || /^m:(fern|sorrel|branches|weed|deadbranch|barkbits)/.test(set)) d.SEE = 1;
   const m = new THREE.ShaderMaterial({ vertexShader: S.VERT, fragmentShader: S.FRAG, uniforms: u, defines: d, side: o.double || o.grass ? THREE.DoubleSide : THREE.FrontSide, transparent: o.fade != null, depthWrite: o.fade == null || !!o.fadeWrite });
   m.userData = { set, o }; cache.set(key, m); return m;
+}
+// Moss, tint, wet patches and embers are painted by world position, which is right for scenery but slides over anything that moves.
+// Moving things get a copy of the material painted in their own space. n varies the pattern between neighbours, scale is the size they are drawn at.
+export function onObject(m, n = 0, scale = 1) {
+  const q = m.userData, o = q?.o; if (!o || o.loc || o.grass || o.terrain || cache.get(q.set + JSON.stringify(o)) !== m) return m;
+  return o.top || o.macro || (o.emis && o.emis[3] > .5 && o.emis[3] < 2) || (LV.wet && !o.dry) ? mat(q.set, { ...o, loc: [n % 7 + 1, Math.round(scale * 100) / 100] }) : m;
 }
 export function depthMat(m, kind = '') {
   const o = m.userData.o || {}, k = (o.alpha ? m.userData.set + (o.uv || '') : '') + (o.grass ? 'G' : '') + (o.sway ? 'S' + o.sway : '') + kind;

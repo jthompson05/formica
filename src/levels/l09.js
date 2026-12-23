@@ -4,7 +4,7 @@ const acorn = () => { const g = lathe([[.01, -1.05], [.06, -.95], [.42, -.72], [
 
 export default {
   name: 'Autumn Rapids', blurb: 'The gutter is a river tonight, and the leaves are the only boats.', hint: 'Step on a big leaf to set sail. Jump the branches.',
-  accent: '#9a5420', music: 'wilds', arena: { s: 452, r: 15 }, env: 'autumn', sun: { az: 215, el: 30, col: [5.6, 3.9, 2.2] }, fog: [.0068, .05, -1.2, .92], fogTint: [1.06, .98, .88], fogSun: .14, wind: [.8, .6, .42, 1.2], wet: [.35, .12], npl: 3, lamp: [1.5, 1.25, 1, 8], waterY: -2, absorb: [.16, .16, .24],
+  accent: '#9a5420', music: 'wilds', arena: { s: 452, r: 15 }, env: 'autumn', sun: { az: 215, el: 30, col: [5.6, 3.9, 2.2] }, fog: [.0068, .05, -1.2, .92], fogTint: [1.06, .98, .88], fogSun: .11, fogCap: .85, wind: [.8, .6, .42, 1.2], wet: [.35, .12], npl: 3, lamp: [1.5, 1.25, 1, 8], waterY: -2, absorb: [.16, .16, .24],
   look: { exposure: 1.06, sat: 1.1, bloom: .11, lift: [.003, .001, 0], gain: [1.04, 1, .93] }, sky: { glow: 1.1, haze: .6, k: 1 },
   sets: ['leaflitter', 'mud', 'mossrock', 'moss', 'bark', 'pinebark', 'roughwood', 'blade', 'cap', 'm:rocks', 'm:stone', 'm:boulder', 'm:trunk', 'm:stump', 'm:branches', 'm:barkbits', 'm:fern', 'm:weed', 'm:deadbranch'],
   food: { model: 'apple', name: 'windfall apple', size: 1.25, crumb: [1.8, 1.4, .8] }, dust: [.55, .42, .28], audio: { amb: { water: 1, wind: .5, leaves: .8, birds: .3 }, root: 146.8, scale: [0, 2, 3, 5, 7, 9, 10], chords: [0, 3, 5, 4], bpm: 88, pulse: .6 },

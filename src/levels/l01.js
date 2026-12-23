@@ -2,7 +2,7 @@ import { V, THREE, mat, A, T, tube, blob, O, trail, foodSite, cliff, drop, along
 
 export default {
   name: 'Morning Garden', blurb: 'Dew on the grass, the sun just over the fence. Somewhere past the puddle, someone dropped a bun.', hint: 'Follow the dotted trail on the map. Food first, then the mound.',
-  accent: '#5f6f3a', music: 'garden', env: 'garden', sun: { az: 38, el: 34, col: [5.4, 4.3, 2.9] }, fog: [.0055, .045, -2, .9], fogTint: [1.02, 1.04, .98], fogSun: .10, wind: [.8, .6, .32, 1], waterY: -1.55, absorb: [.32, .14, .12], npl: 3,
+  accent: '#5f6f3a', music: 'garden', env: 'garden', sun: { az: 38, el: 34, col: [5.4, 4.3, 2.9] }, fog: [.0055, .045, -2, .9], fogTint: [1.02, 1.04, .98], fogSun: .08, fogCap: 1, wind: [.8, .6, .32, 1], waterY: -1.55, absorb: [.32, .14, .12], npl: 3,
   look: { exposure: 1.02, sat: 1.10, bloom: .10, lift: [.002, .003, .004], gain: [1.03, 1, .96] }, sky: { glow: 1, haze: .55, k: 1 },
   sets: ['grassmoss', 'dirt', 'mossrock', 'moss', 'bark', 'pinebark', 'roughwood', 'blade', 'cap', 'm:rocks', 'm:stone', 'm:claypot', 'm:gnome', 'm:trowel', 'm:sprinkler', 'm:wateringcan', 'm:dandelion', 'm:sorrel', 'm:fern', 'm:branches', 'm:barkbits', 'm:gazania', 'm:weed'],
   food: { model: 'bun', name: 'bun crumb', size: 1.25, crumb: [2.4, 1.7, 1] }, dust: [.62, .5, .36], audio: { amb: { wind: .5, birds: 1, leaves: .7 }, root: 146.8, scale: [0, 2, 4, 7, 9], chords: [0, 3, 1, 4], bpm: 70 },

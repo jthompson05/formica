@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GB, blob, tube, rng, lerp, clamp, smooth } from '../world/geo.js';
+const TAU = Math.PI * 2;
 import { mat, cast } from '../gfx/materials.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -45,7 +46,7 @@ function leg(R, hip, L, q, c0, c1, o = {}) {
   if (o.hair) R.part(hairs(limb(L[1], [[0, q * .62], [.5, q * .6], [1, q * .4]], 6, c0), o.hair, q * 1.5, o.hairC || [.95, .8, .5], o.r, { back: 0, w: .0032 }), b[1]);
   return { hip, L, b };
 }
-const legSet = (R, D, L, q, c0, c1, o) => { const out = []; D.forEach(([hz, hx, hy, rx, rz, k = 1], i) => { for (const s of [-1, 1]) out.push({ ...leg(R, [s * hx, hy, hz], L.map(v => v * k), q, c0, c1, o), rest: [s * rx, 0, rz], g: (i + (s > 0 ? 1 : 0)) % 2, s }); }); return out; };
+const legSet = (R, D, L, q, c0, c1, o) => { const out = []; D.forEach(([hz, hx, hy, rx, rz, k = 1], i) => { for (const s of [-1, 1]) out.push({ ...leg(R, [s * hx, hy, hz], L.map(v => v * k), q, c0, c1, o), rest: [s * rx, 0, rz], g: (i + (s > 0 ? 1 : 0)) % 2, lag: (o.lag || 0) * i, s }); }); return out; };
 
 /* =============================================================== species */
 const specs = {};
@@ -82,7 +83,7 @@ function spiderSpec(hi) {
   R.part(hairs(ab, hi ? 800 : 200, .10, [.62, .5, .36], r, { w: .0055 }), abd); R.part(hairs(ce, hi ? 300 : 80, .07, tan, r, { w: .005 }), body);
   for (const [x, y, z, q] of [[.05, .12, .47, .034], [.13, .125, .44, .024], [.06, .19, .42, .026], [.15, .185, .37, .022]]) for (const s of [-1, 1]) R.part(ball(q, [.03, .03, .035], 10, 7), body, TM(s * x, y, z));
   const man = []; for (const s of [-1, 1]) { const m = R.bone([s * .07, -.02, .46]); R.part(blob(.062, .12, .066, { u: 10, v: 8 }).tint(.25, .14, .09, 1), m, TM(0, -.08, .02)); R.part(limb(.15, [[0, .026], [.6, .014], [1, .002]], 6, [.07, .04, .035], .03), m, TM(0, -.17, .04, Math.PI)); man.push([m, s]); }
-  const legs = legSet(R, [[.30, .17, 0, .95, 1.15], [.14, .19, 0, 1.35, .45, 1.04], [-.02, .19, 0, 1.30, -.45, 1.02], [-.15, .17, 0, 1.0, -1.35, 1.06]], [.78, .82, .62], .052, br, dk, { fa: hi ? 9 : 6, thigh: 1.12, hair: hi ? 40 : 0, hairC: tan, r });
+  const legs = legSet(R, [[.30, .17, 0, .95, 1.15], [.14, .19, 0, 1.35, .45, 1.04], [-.02, .19, 0, 1.30, -.45, 1.02], [-.15, .17, 0, 1.0, -1.35, 1.06]], [.78, .82, .62], .052, br, dk, { fa: hi ? 9 : 6, thigh: 1.12, hair: hi ? 40 : 0, hairC: tan, r, lag: .06 });
   return { R, body, head: null, gas: abd, ant: [], man, legs, h: .62, stride: 1.5, lift: .34, radius: 2.4 };
 }
 function beetleBody(R, body, head, hi, sh, sh2, bk) {
@@ -119,7 +120,7 @@ function widowSpec() { // The Matriarch: lacquer-black orb weaver with burning s
   for (let i = 0; i < 9; i++) for (const s of [-1, 1]) { const z = -.2 - i * .1, a = .5; R.part(spike(.16 - Math.abs(i - 4) * .012, .028, [.10, .08, .10], 6, .02), abd, TM(s * Math.sin(a) * .5 * Math.sin((i + 1.6) / 11 * Math.PI), .24 + Math.cos(a) * .52 * Math.sin((i + 1.6) / 11 * Math.PI), z, -.5, 0, -s * a)); }
   for (const [x, y, z, q] of [[.055, .16, .53, .044], [.15, .155, .49, .032], [.07, .245, .47, .034], [.17, .235, .41, .028]]) for (const s of [-1, 1]) R.part(blob(q, q, q, { u: 12, v: 8 }).tint(1, .22, .12, 0), body, TM(s * x, y, z));
   const man = []; for (const s of [-1, 1]) { const m = R.bone([s * .085, -.02, .52]); R.part(blob(.08, .15, .085, { u: 12, v: 9 }).tint(...k, 1), m, TM(0, -.10, .02)); R.part(tube([V(0, -.2, .04), V(s * .03, -.30, .10), V(-s * .02, -.42, .08)], t => .036 * (1 - t * .9), { seg: 7, rings: 8, cap: false }).tint(.7, .08, .05, 1), m); man.push([m, s]); }
-  const legs = legSet(R, [[.34, .20, .02, 1.05, 1.30], [.16, .22, .02, 1.50, .50, 1.05], [-.02, .22, .02, 1.45, -.55, 1.03], [-.18, .20, .02, 1.10, -1.50, 1.1]], [.92, .98, .70], .062, k, [.10, .085, .10], { fa: 10, thigh: 1.15, spines: 4 });
+  const legs = legSet(R, [[.34, .20, .02, 1.05, 1.30], [.16, .22, .02, 1.50, .50, 1.05], [-.02, .22, .02, 1.45, -.55, 1.03], [-.18, .20, .02, 1.10, -1.50, 1.1]], [.92, .98, .70], .062, k, [.10, .085, .10], { fa: 10, thigh: 1.15, spines: 4, lag: .06 });
   R.part(hairs(loft([[.4, .1, .25, .2], [-.3, .05, .1, .1]], { seg: 14, sub: 4 }), 160, .10, [.4, .3, .35], r), body);
   return { R, body, head: null, gas: abd, ant: [], man, legs, h: .80, stride: 1.7, lift: .4, radius: 2.7, weak: [0, .98, -.92] };
 }
@@ -182,52 +183,92 @@ export const SKINS = {
 };
 
 /* =============================================================== animated instance */
-const X = V(), Y = V(), Z = V(), H = V(), F = V(), K = V(), An = V(), D = V(), P1 = V(), P2 = V(), FW = V(), RT = V(), M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), E1 = new THREE.Euler(), ONE = V(1, 1, 1);
+const X = V(), Y = V(), Z = V(), H = V(), F = V(), K = V(), An = V(), D = V(), P1 = V(), P2 = V(), FW = V(), RT = V(), M1 = new THREE.Matrix4(), M2 = new THREE.Matrix4(), Q1 = new THREE.Quaternion(), E1 = new THREE.Euler(), ONE = V(1, 1, 1), OV = V(), GS = V(), AO = V(), HP = V(), fr = x => x - Math.floor(x);
+const MOUTH = { spider: [-.14, .60], ant: [.02, .92], beetle: [-.06, .92], strider: [-.05, .80] }, // height and reach of the mouth, where front feet go to be cleaned
+  IDLES = { spider: ['probe', 'groom', 'bob', 'look', 'probe'], beetle: ['look', 'groom', 'rub', 'bob'], ant: ['groom', 'look', 'probe', 'groom'], strider: ['groom', 'look'] };
 export class Creature {
   constructor(kind, o = {}) {
     const s = this.spec = getSpec(kind, !!o.hi); this.kind = kind; this.scale = o.scale || 1; this.up = V(0, 1, 0); this.pos = V(); this.quat = new THREE.Quaternion(); this.phase = Math.random(); this.t = Math.random() * 10; this.air = 0; this.crouch = 0; this.slump = 0; this.mand = 0; this.headYaw = 0; this.headPitch = 0; this.lean = 0; this.roll = 0; this.alive = true; this.curl = 0; this.vy = null;
+    this.live = o.live || 0; this.acts = o.acts ?? this.live >= 1; this.fw0 = V(); this.tw = 0; this.ac = 0; this.psp = 0; this.act = null; this.actT = .3 + Math.random(); this.still = 0; this.threat = 0; this.strike = 0; this.dizzy = 0; this.hang = null; this.row = null; this.drag = null; this.spin = V();
     const bones = Array.from({ length: s.R.nb }, () => new THREE.Bone()); this.sk = new THREE.Skeleton(bones, bones.map(() => new THREE.Matrix4())); this.sk.computeBoneTexture(); this.sk.update = () => { }; this.B = this.sk.boneMatrices;
     const m = this.mesh = new THREE.SkinnedMesh(s.geo, mat('chitin', { ...SKINS[o.skin || kind], ...(kind === 'spider' || kind === 'beetle' ? { see: 1 } : {}), ...(o.mat || {}) })); m.bindMode = 'detached'; m.skeleton = this.sk; m.frustumCulled = false; m.matrixAutoUpdate = false; cast(m, false);
     this.legs = s.legs.map(l => ({ l, foot: V(), from: V(), sw: false, init: false })); this.body = new THREE.Matrix4(); this.vel = V(); this.ground = o.ground || null;
     this.arms = (s.arms || []).map(a => ({ a, tgt: V(), k: 0, open: .25, hand: V() })); this.tailTgt = V(); this.tailK = 0; this.tailTip = V();
   }
   setBone(i, m) { m.toArray(this.B, i * 16); }
-  local(i, off, rx = 0, ry = 0, rz = 0) { M1.compose(P1.set(off[0], off[1], off[2]), Q1.setFromEuler(E1.set(rx, ry, rz, 'YXZ')), ONE); M2.multiplyMatrices(this.body, M1); this.setBone(i, M2); return M2; }
+  local(i, off, rx = 0, ry = 0, rz = 0, sc = ONE) { M1.compose(P1.set(off[0], off[1], off[2]), Q1.setFromEuler(E1.set(rx, ry, rz, 'YXZ')), sc); M2.multiplyMatrices(this.body, M1); this.setBone(i, M2); return M2; }
   seg(i, a, b, pole, st = 1) { const s = this.scale; Y.subVectors(b, a).normalize(); X.crossVectors(Y, pole); if (X.lengthSq() < 1e-6) X.set(1, 0, 0); X.normalize(); Z.crossVectors(X, Y); M1.makeBasis(X.multiplyScalar(s), P1.copy(Y).multiplyScalar(s * st), Z.multiplyScalar(s)); M1.setPosition(a); this.setBone(i, M1); return M1; }
   // world position of a point given in body space
   at(x, y, z, out) { return out.set(x, y, z).applyMatrix4(this.body); }
+  // what a resting insect does with itself: looks about, cleans its feet, feels ahead, does push-ups, rubs its back legs
+  idle(dt, calm) {
+    if (calm) this.still += dt; else { this.still = 0; this.act = null; }
+    if (!this.act && calm && this.still > .12 && (this.actT -= dt) < 0) { const q = IDLES[this.kind] || IDLES.ant, k = q[Math.random() * q.length | 0]; this.act = { k, t: 0, T: { look: 1.1, groom: 1.5, probe: 1.2, bob: .8, rub: 1.2 }[k] * (.8 + Math.random() * .5), s: Math.random() < .5 ? -1 : 1, e: 0 }; }
+    const a = this.act; if (!a) return; a.t += dt; a.e = smooth(0, .16, a.t) * smooth(a.T, a.T - .18, a.t); if (a.t > a.T) { this.act = null; this.actT = .1 + Math.random() * .5; }
+  }
+  // feet that have left the ground on purpose: returns how much, and puts the place (in body space) in OV
+  limb(l, pi, np) {
+    const t = this.t, s = l.s, a = this.act, sp = np > 3, M = MOUTH[this.kind] || MOUTH.ant, front = pi === 0;
+    if (this.row != null) { const u = this.row, k = u < .3 ? u / .3 : 1 - (u - .3) / .7, e = k * k * (3 - 2 * k); if (pi === 1) OV.set(s * (1.72 - .22 * e), -this.spec.h + (u < .3 ? 0 : .12 * Math.sin((u - .3) / .7 * Math.PI)), lerp(.95, -.25, e)); else OV.set(l.rest[0], -this.spec.h, l.rest[2] + Math.sin(t * 2 + pi) * .03); return 1; }
+    if (this.strike > .04 && front) { const u = 1 - this.strike, d = smooth(0, .3, u); sp ? OV.set(s * .40, lerp(1.0, -.50, d), lerp(1.1, 1.45, d)) : OV.set(s * .24, lerp(.45, -.26, d), lerp(.8, 1.12, d)); return smooth(0, .3, this.strike); }
+    if (this.threat > .03 && (front || (sp && pi === 1))) { const q = Math.sin(t * 17 + pi * 2 + s) * .04; sp ? OV.set(s * (front ? .52 : 1.22), (front ? 1.22 : .80) + q, front ? 1.12 : .92) : OV.set(s * .40, .44 + q, .90); return this.threat; }
+    if (a) { const q = t * 13;
+      if (a.k === 'groom' && front) { OV.set(s * (.05 + .035 * Math.sin(q)), M[0] + .10 * Math.sin(q + (s > 0 ? Math.PI : 0)), M[1] + .06 + .05 * Math.cos(q)); return a.e; }
+      if (a.k === 'probe' && front && s === a.s) { OV.set(s * (.46 + .20 * Math.sin(t * 3.1)), .10 + .34 * Math.sin(t * 6.5), sp ? 1.55 : 1.08); return a.e; }
+      if (a.k === 'rub' && pi === np - 1) { OV.set(s * (.05 + .03 * Math.sin(t * 15)), .02 + .08 * Math.sin(t * 15 + (s > 0 ? Math.PI : 0)), -1.05); return a.e; } }
+    return 0;
+  }
+  // eight legs on a thread. H: up 0 hanging head down .. 1 climbing head up, tuck curled small, flare thrown open by the fall, reach grabbing, ph hand over hand
+  hangLimb(l, pi) {
+    const H = this.hang, t = this.t, s = l.s, tk = H.tuck, f = H.flare, r = H.reach, up = H.up; let x = [.60, 1.20, 1.24, .32][pi] + Math.sin(t * 1.1 + pi * 1.7 + s) * .10, y = [.40, .48, .46, .36][pi] + Math.sin(t * 1.7 + pi + s * 2) * .10, z = [1.22, .70, -.34, -1.25][pi] + Math.cos(t * 1.3 + pi * 2.1 + s) * .10;
+    x = lerp(x, [.30, .44, .42, .16][pi], tk); y = lerp(y, [.34, .50, .50, .30][pi], tk); z = lerp(z, [.60, .30, -.24, -.80][pi], tk); x *= 1 + .24 * f; y += .12 * f; z -= [.62, .60, .30, .35][pi] * f;
+    if (pi === 3) { const c = fr(H.ph + (s > 0 ? .5 : 0)), g = (1 - f) * (1 - tk * .4) * smooth(0, .15, c) * smooth(1, .8, c); x = lerp(x, .03, g); y = lerp(y, .04, g); z = lerp(z, lerp(-1.62, -1.98, c), g); } // the back feet hold the line and pay it out
+    else if (pi < 2) { x = lerp(x, pi ? .66 : .26 + .16 * Math.sin(t * 21), r); y = lerp(y, pi ? .16 : .02, r); z = lerp(z, pi ? 1.34 : 1.74, r); }
+    if (up > 0) { const c = fr(H.ph + pi * .27 + (s > 0 ? .5 : 0)), hi = [1.62, 1.04, .30, -.40][pi], lo = [.72, .14, -.60, -1.24][pi]; let X1 = .04, Y1 = -.52, Z1; if (c < .55) Z1 = lerp(hi, lo, c / .55); else { const u = (c - .55) / .45, b = Math.sin(u * Math.PI); Z1 = lerp(lo, hi, u * u * (3 - 2 * u)); X1 += .44 * b; Y1 += .34 * b; } x = lerp(x, X1, up); y = lerp(y, Y1, up); z = lerp(z, Z1, up); }
+    OV.set(s * x, y, z); return 1;
+  }
   // pos = ground contact point, quat = orientation (z forward, y up), speed in units/s
   update(dt, pos, quat, vel, grounded = true) {
     const s = this.scale, S = this.spec, dp = V().subVectors(pos, this.pos); if (dp.lengthSq() > 25) dp.set(0, 0, 0); this.t += dt; this.pos.copy(pos); this.quat.copy(quat); const spd = vel.length() / s; this.air += ((grounded ? 0 : 1) - this.air) * Math.min(1, dt * 14);
     this.phase = (this.phase + spd / S.stride * .5 * dt) % 1; const ph = this.phase * Math.PI * 4, mv = clamp(spd / 5);
     // body: breathing, stride bob and roll
-    const h = (S.h * (1 - this.slump * .62) - this.crouch * .16) * s + Math.sin(ph) * .014 * mv * s + Math.sin(this.t * 1.7) * .006 * s; this.up.set(0, 1, 0).applyQuaternion(quat); FW.set(0, 0, 1).applyQuaternion(quat); RT.set(1, 0, 0).applyQuaternion(quat);
-    Q1.setFromEuler(E1.set(this.lean + Math.sin(ph + 1) * .02 * mv - (this.vy == null ? this.air * .12 : 0), Math.sin(ph * .5) * .035 * mv, this.roll + Math.sin(ph * .5 + .5) * .03 * mv, 'YXZ')); Q1.premultiply(quat); this.body.compose(P1.copy(pos).addScaledVector(this.up, h), Q1, D.set(s, s, s)); this.setBone(S.body, this.body);
+    const lv = this.live, HG = this.hang; let bp = 0, by = 0, br = 0, bh = 0, bf = 0, chew = 0; FW.set(0, 0, 1).applyQuaternion(quat);
+    if (lv && !HG && dt > 0) { // turning, speeding up and braking all throw the body about; everything else it does is layered on top
+      const c = this.fw0, T = this.t, a = this.act, sp8 = S.legs.length > 6, dz = this.dizzy; this.tw += (clamp((c.z * FW.x - c.x * FW.z) / dt, -7, 7) - this.tw) * Math.min(1, dt * 8); this.ac += (clamp((spd - this.psp) / dt, -30, 30) - this.ac) * Math.min(1, dt * 7); this.psp = spd; c.copy(FW); if (this.strike > 0) this.strike = Math.max(0, this.strike - dt * 3.2);
+      if (this.acts && this.alive) this.idle(dt, spd < .3 && this.air < .3 && this.threat < .1 && dz < .1 && this.strike <= 0 && this.row == null);
+      br -= this.tw * .035; bp -= clamp(this.ac * .008, -.14, .14); const th = this.threat, sk = this.strike * Math.min(1, (1 - this.strike) * 6); bp += -th * (sp8 ? .44 : .24) + sk * .24; bf += sk * .34 - th * .14; bh += th * (sp8 ? .16 : .06) - sk * .06 - dz * .16; br += Math.sin(T * 7.1) * .20 * dz + Math.sin(T * 31) * .02 * th; bp += Math.cos(T * 5.3) * .12 * dz;
+      if (a) { const u = a.t / a.T, e = a.e; if (a.k === 'look') { by += a.s * .42 * Math.sin(u * TAU) * e; bp -= .07 * e; } else if (a.k === 'groom') { bp -= .10 * e; chew = e; } else if (a.k === 'probe') { bp -= .10 * e; by += a.s * .10 * e; } else if (a.k === 'bob') bh -= S.h * .42 * e * Math.abs(Math.sin(u * Math.PI * 3)); else if (a.k === 'rub') { bp += .16 * e; bh += .06 * e; } }
+      bh += Math.sin(ph) * .020 * mv * lv; br += Math.sin(ph * .5 + .5) * .030 * mv * lv; by += Math.sin(ph * .5) * .030 * mv * lv; }
+    const h = HG ? 0 : (S.h * (1 - this.slump * .62) - this.crouch * .16 + bh) * s + Math.sin(ph) * .014 * mv * s + Math.sin(this.t * 1.7) * .006 * s * (1 + lv); this.up.set(0, 1, 0).applyQuaternion(quat); FW.set(0, 0, 1).applyQuaternion(quat); RT.set(1, 0, 0).applyQuaternion(quat);
+    if (HG) Q1.setFromEuler(E1.set(Math.sin(this.t * 2.1) * .05, Math.sin(this.t * 1.4) * .06, Math.sin(this.t * 1.7) * .08, 'YXZ')); else Q1.setFromEuler(E1.set(this.lean + bp + Math.sin(ph + 1) * .02 * mv - (this.vy == null ? this.air * .12 : 0), by + Math.sin(ph * .5) * .035 * mv, this.roll + br + Math.sin(ph * .5 + .5) * .03 * mv, 'YXZ')); Q1.premultiply(quat); this.body.compose(P1.copy(pos).addScaledVector(this.up, h).addScaledVector(FW, bf * s), Q1, D.set(s, s, s)); this.setBone(S.body, this.body);
     const bodyQ = Q1.clone();
-    if (S.head != null) { const hp = this.headPitch - this.lean * .55 + Math.sin(this.t * 1.3) * .04, hy = this.headYaw + Math.sin(this.t * .7) * .06 * (1 - mv); const hm = this.local(S.head, S.R.offs[S.head], hp, hy, 0).clone(); this.headM = hm;
+    if (S.head != null) { const hp = this.headPitch - this.lean * .55 + Math.sin(this.t * 1.3) * .04, hy = this.headYaw + Math.sin(this.t * .7) * .06 * (1 - mv) + (lv ? this.tw * .06 + Math.sin(this.t * 2.3) * .10 * mv * lv - by * .5 : 0); const hm = this.local(S.head, S.R.offs[S.head], hp, hy, 0).clone(); this.headM = hm;
       const bm = this.body; this.body = hm; // children of the head
-      for (const [m, sd] of S.man) { const o = .12 + this.mand * (S.manAmp ?? .55) + Math.max(0, Math.sin(this.t * 2.1)) * .06; this.local(m, S.R.offs[m], 0, sd * o, 0); }
+      for (const [m, sd] of S.man) { const o = .12 + Math.max(this.mand * (1 - this.strike), chew * (.35 + .35 * Math.sin(this.t * 11))) * (S.manAmp ?? .55) + Math.max(0, Math.sin(this.t * 2.1)) * .06; this.local(m, S.R.offs[m], 0, sd * o, 0); }
       const [l1, l2] = S.antL || [.36, .5]; for (const [a, b, sd] of S.ant) { const w = Math.sin(this.t * (2.2 + mv * 5) + sd * 1.3), w2 = Math.sin(this.t * (3.1 + mv * 6) + sd * 2.1 + 1); D.set(sd * (.62 + w * .12), .62 + w2 * .10 - this.air * .22, .62 - w * .08).normalize(); const o = S.R.offs[a]; H.set(o[0], o[1], o[2]).applyMatrix4(hm); D.transformDirection(hm); K.copy(H).addScaledVector(D, l1 * s); this.seg(a, H, K, this.up); D.set(sd * (.30 + w2 * .16), -.12 + w * .22 + this.air * .25, 1).normalize().transformDirection(hm); An.copy(K).addScaledVector(D, l2 * s); H.copy(K); this.seg(b, H, An, this.up); }
       this.body = bm;
-    } else for (const [m, sd] of S.man) this.local(m, S.R.offs[m], -this.mand * .9 + Math.sin(this.t * 3 + sd) * .06, sd * this.mand * .3, 0);
-    if (S.gas != null) this.local(S.gas, S.R.offs[S.gas], Math.sin(ph * .5) * .035 * mv + Math.sin(this.t * 1.7) * .025 + (this.vy == null ? this.air * .22 : 0) + (this.gasPitch || 0), -Math.sin(ph * .5) * .05 * mv, 0);
+    } else for (const [m, sd] of S.man) { const o = Math.max(this.mand * (1 - this.strike * .8), chew * (.3 + .3 * Math.sin(this.t * 12 + sd * 1.5))); this.local(m, S.R.offs[m], -o * .9 + Math.sin(this.t * 3 + sd) * .06, sd * o * .3, 0); }
+    if (S.gas != null) this.local(S.gas, S.R.offs[S.gas], Math.sin(ph * .5) * .035 * mv + Math.sin(this.t * 1.7) * .025 + (this.vy == null && !HG ? this.air * .22 : 0) + (this.gasPitch || 0) + (HG ? Math.sin(this.t * 1.9) * .07 - HG.flare * .16 + HG.up * .16 : (clamp(this.ac * .012, -.2, .2) + Math.sin(ph + .9) * .035 * mv) * lv), -Math.sin(ph * .5) * .05 * mv * (1 + lv) - this.tw * .07, 0, lv ? GS.setScalar(1 + .022 * Math.sin(this.t * 2.7) * lv) : ONE);
+    if (HG) this.spin.set(0, -.05, -1.10).applyMatrix4(M2);
     // legs
     const lift = S.lift * s, fw = D.set(0, 0, 0); if (spd > .05) fw.copy(vel).normalize(); const ahead = P1.copy(fw).multiplyScalar(S.stride * .24 * s * clamp(spd / 2)).clone();
-    for (const L of this.legs) {
-      const l = L.l, st = 1 + this.crouch * .12 + this.slump * .16; F.set(l.rest[0] * st, l.rest[1], l.rest[2] * st).multiplyScalar(s).applyQuaternion(quat).add(pos); const rest = F.clone(); // on contact plane
-      H.set(l.hip[0], l.hip[1], l.hip[2]).applyMatrix4(this.body); D.set(l.s * .9, 0, l.rest[2] * .7).normalize().applyQuaternion(bodyQ);
-      if (!this.alive) { const k = Math.sin(this.t * 14 + l.g * 3 + l.rest[2] * 4) * .06 * s * Math.max(0, 1 - this.curl); F.copy(rest).addScaledVector(this.up, (.22 + this.curl * .5) * s + k).addScaledVector(D, -(.10 + this.curl * .3) * s); L.foot.lerp(F, L.init ? Math.min(1, dt * 22) : 1); L.init = true; L.sw = false; }
+    const np = this.legs.length >> 1; let li = 0; for (const L of this.legs) {
+      const pi = li++ >> 1, l = L.l, st = 1 + this.crouch * .12 + this.slump * .16; F.set(l.rest[0] * st, l.rest[1], l.rest[2] * st).multiplyScalar(s).applyQuaternion(quat).add(pos); const rest = F.clone(); // on contact plane
+      H.set(l.hip[0], l.hip[1], l.hip[2]).applyMatrix4(this.body); D.set(l.s * .9, 0, l.rest[2] * .7).normalize().applyQuaternion(bodyQ); let w = 0;
+      if (HG) { this.hangLimb(l, pi); if (!L.bf) L.bf = OV.clone(); L.bf.lerp(OV, Math.min(1, dt * 15)); L.foot.copy(L.bf).applyMatrix4(this.body); w = 1; L.init = true; L.sw = false; }
+      else if (lv && this.alive && this.air < .3 && (w = this.limb(l, pi, np)) > .02) { OV.applyMatrix4(this.body); F.copy(rest).lerp(OV, w); L.foot.add(dp).lerp(F, L.init ? Math.min(1, dt * 20) : 1); L.init = true; L.sw = false; L.ov = true; }
+      else if (!this.alive) { const k = Math.sin(this.t * 14 + l.g * 3 + l.rest[2] * 4) * .06 * s * Math.max(0, 1 - this.curl); F.copy(rest).addScaledVector(this.up, (.22 + this.curl * .5) * s + k).addScaledVector(D, -(.10 + this.curl * .3) * s); L.foot.lerp(F, L.init ? Math.min(1, dt * 22) : 1); L.init = true; L.sw = false; }
       else if (this.air > .3) { // leap: hind legs drive back and trail, front legs tuck; on the way down every foot reaches for the ground
         const u = clamp((this.vy ?? 0) / 11, -1, 1), zf = clamp(l.rest[2] / .55, -1, 1), up = u > 0 ? lerp(.13, zf > .3 ? .26 : zf < -.3 ? -.02 : .12, u) : lerp(.13, .0, -u), bk = u > 0 ? -u * (zf < -.3 ? .34 : .06) : -u * .10, inn = u > 0 ? .16 * u : .02;
-        F.copy(rest).addScaledVector(this.up, up * s).addScaledVector(FW, bk * s).addScaledVector(RT, -l.s * inn * s); if (this.vy == null) F.addScaledVector(this.up, .08 * s + Math.sin(this.t * 5 + l.rest[2] * 4) * .02 * s); L.foot.add(dp).lerp(F, L.init ? Math.min(1, dt * 15) : 1); L.init = true; L.sw = false; }
+        F.copy(rest).addScaledVector(this.up, up * s).addScaledVector(FW, bk * s).addScaledVector(RT, -l.s * inn * s); if (this.vy == null) F.addScaledVector(this.up, .08 * s + Math.sin(this.t * 5 + l.rest[2] * 4) * .02 * s * (1 + lv * 2)); if (this.drag) F.add(this.drag); L.foot.add(dp).lerp(F, L.init ? Math.min(1, dt * 15) : 1); L.init = true; L.sw = false; }
       else {
-        const p = (this.phase + l.g * .5) % 1; rest.add(ahead); if (!L.init) { L.foot.copy(rest); L.init = true; }
+        const p = (this.phase + l.g * .5 + l.lag) % 1; rest.add(ahead); if (L.ov) { L.ov = false; L.sw = true; L.from.copy(L.foot); L.idle = .14; L.gy = 0; } /* put the foot back down with a step */ if (!L.init) { L.foot.copy(rest); L.init = true; }
         const far = L.foot.distanceTo(rest);
         if (spd > .25 && p < .5 || (L.idle > 0)) { if (!L.sw) { L.sw = true; L.from.copy(L.foot); if (this.ground) L.gy = this.ground(rest, this.up); } const t = L.idle > 0 ? 1 - (L.idle -= dt) / .14 : p / .5, e = t * t * (3 - 2 * t); L.foot.lerpVectors(L.from, rest, clamp(e)); if (L.gy) L.foot.addScaledVector(this.up, L.gy * clamp(e)); L.foot.addScaledVector(this.up, Math.sin(clamp(t) * Math.PI) * lift); }
         else { if (L.sw) { L.sw = false; L.idle = 0; } if (far > S.stride * .85 * s) { L.foot.copy(rest); if (this.ground) L.foot.addScaledVector(this.up, this.ground(rest, this.up)); } else if (spd <= .25 && far > .16 * s && !this.idleBusy) { L.idle = .14; this.idleBusy = .1; } }
       }
       // three-segment IK: solve hip->ankle with two bones, tarsus rests outward on the ground
-      const [a, b, c] = l.L; An.copy(L.foot).addScaledVector(this.up, c * .72 * s).addScaledVector(D, -c * .55 * s); const pole = D.clone(), kn = this.ik(H, An, a * s, b * s, P1.copy(this.up).addScaledVector(D, .25)); this.seg(l.b[0], H, kn, pole); this.seg(l.b[1], kn, An, pole); const cS = c * s, ft = L.foot; Y.subVectors(ft, An); if (Y.length() > cS * 1.02) { P1.copy(An).addScaledVector(Y.normalize(), cS); this.seg(l.b[2], An, P1.clone(), pole); } else this.seg(l.b[2], An, ft, pole);
+      const [a, b, c] = l.L; An.copy(L.foot).addScaledVector(this.up, c * .72 * s).addScaledVector(D, -c * .55 * s); if (w > .02) { AO.subVectors(H, L.foot).normalize(); HP.copy(L.foot).addScaledVector(AO, c * .74 * s).addScaledVector(this.up, c * .38 * s); An.lerp(HP, w); } /* a lifted foot trails off the end of the shin instead of lying flat */ const pole = D.clone(), kn = this.ik(H, An, a * s, b * s, P1.copy(this.up).addScaledVector(D, .25)); this.seg(l.b[0], H, kn, pole); this.seg(l.b[1], kn, An, pole); const cS = c * s, ft = L.foot; Y.subVectors(ft, An); if (Y.length() > cS * 1.02) { P1.copy(An).addScaledVector(Y.normalize(), cS); this.seg(l.b[2], An, P1.clone(), pole); } else this.seg(l.b[2], An, ft, pole);
     }
     // grasping arms: scythes and pincers, blended between a resting pose and a strike target
     for (const A of this.arms) { const a = A.a, [la, lb, lc] = a.L; this.at(a.sh[0], a.sh[1], a.sh[2], H); this.at(a.rest[0], a.rest[1] + Math.sin(this.t * 1.9 + a.s) * .025, a.rest[2], P2).lerp(A.tgt, A.k); An.copy(P2); const pl = V(a.pole[0], a.pole[1], a.pole[2]).applyQuaternion(bodyQ), el = this.ik(H, An, la * s, lb * s, pl), w = An.clone(); this.seg(a.b[0], H, el, pl); this.seg(a.b[1], el, w, pl);

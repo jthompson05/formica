@@ -36,7 +36,7 @@ export class Engine {
     this.mBlurTop = mk(`uniform sampler2D tS; uniform vec2 uD; varying vec2 vUv; void main(){ vec4 c = texture2D(tS, vUv); float s = 0., w = 0.; for (int i = -9; i <= 9; i++) { float k = exp(-float(i * i) / 32.); float h = texture2D(tS, vUv + uD * float(i)).g; s += clamp(h, c.r - 3., c.r + 4.5) * k; w += k; } gl_FragColor = vec4(c.r, s / w, -999., 1.); }`, { tS: { value: null }, uD: { value: new THREE.Vector2() } });
     this.mCopyRG = mk(`uniform sampler2D tS; varying vec2 vUv; void main(){ float h = texture2D(tS, vUv).r; gl_FragColor = vec4(h, h, 0., 1.); }`, { tS: { value: null } });
     // sky
-    this.skyU = { tSky: { value: null }, uEnvR: G.uEnvR, uSkyTint: { value: new THREE.Color(1, 1, 1) }, uSunDir: G.uSunDir, uSunCol: G.uSunCol, uSkyP: { value: new THREE.Vector4(16, 1, 0.5, 1) }, uFogTint: G.uFogTint, uEnv: G.uEnv };
+    this.skyU = { tSky: { value: null }, uEnvR: G.uEnvR, uSkyTint: { value: new THREE.Color(1, 1, 1) }, uSunDir: G.uSunDir, uSunCol: G.uSunCol, uSkyP: { value: new THREE.Vector4(16, 1, 0.5, 1) }, uFogTint: G.uFogTint, uFogCap: G.uFogCap, uEnv: G.uEnv };
     this.sky = new THREE.Mesh(new THREE.IcosahedronGeometry(1, 2), new THREE.ShaderMaterial({ vertexShader: S.SKY_VERT, fragmentShader: S.SKY_FRAG, uniforms: this.skyU, side: THREE.BackSide, depthWrite: false, depthFunc: THREE.LessEqualDepth }));
     this.sky.frustumCulled = false; this.sky.renderOrder = 50;
     this.setupTargets();
