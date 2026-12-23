@@ -1,0 +1,11 @@
+# built files: the site workflow makes these from the source
+/index.html
+/dev.html
+/site/
+/offline/
+
+node_modules/
+/raw/
+*.log
+.DS_Store
+Thumbs.db

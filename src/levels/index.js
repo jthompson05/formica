@@ -1,0 +1,11 @@
+import l1 from './l01.js';
+import l2 from './l02.js';
+import l3 from './l03.js';
+import l4 from './l04.js';
+import l5 from './l05.js';
+import l6 from './l06.js';
+import l7 from './l07.js';
+import l8 from './l08.js';
+import l9 from './l09.js';
+import l10 from './l10.js';
+export const LEVELS = [l1, l2, l3, l4, l5, l6, l7, l8, l9, l10];

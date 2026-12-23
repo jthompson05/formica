@@ -1,0 +1,23 @@
+{
+  "name": "formica",
+  "version": "1.0.0",
+  "description": "A 3D platformer in the browser. You are one ant: find the food, then carry it home to the mound through ten miniature worlds.",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "dev": "node tools/build.mjs dev.html --dev",
+    "build:site": "node tools/build.mjs site/index.html --split"
+  },
+  "dependencies": {
+    "three": "0.188.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "meshoptimizer": "1.3.0",
+    "sharp": "0.35.6"
+  }
+}
